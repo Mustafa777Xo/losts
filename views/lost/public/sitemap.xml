@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  
+  <!-- Home Page -->
+  <url>
+    <loc>https://lost-in-sudan.online/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lost-in-sudan.online/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://lost-in-sudan.online/ar" />
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  
+  <!-- Browse Missing Persons -->
+  <url>
+    <loc>https://lost-in-sudan.online/browse/missing</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lost-in-sudan.online/browse/missing" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://lost-in-sudan.online/ar/browse/missing" />
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  
+  <!-- Browse Found Persons -->
+  <url>
+    <loc>https://lost-in-sudan.online/browse/found</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lost-in-sudan.online/browse/found" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://lost-in-sudan.online/ar/browse/found" />
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  
+  <!-- About Page -->
+  <url>
+    <loc>https://lost-in-sudan.online/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lost-in-sudan.online/about" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://lost-in-sudan.online/ar/about" />
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <!-- Privacy Policy -->
+  <url>
+    <loc>https://lost-in-sudan.online/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lost-in-sudan.online/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://lost-in-sudan.online/ar/privacy" />
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  
+  <!-- Terms of Service -->
+  <url>
+    <loc>https://lost-in-sudan.online/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lost-in-sudan.online/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://lost-in-sudan.online/ar/terms" />
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  
+  <!-- Report Missing (requires auth but still indexed) -->
+  <url>
+    <loc>https://lost-in-sudan.online/report/missing</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lost-in-sudan.online/report/missing" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://lost-in-sudan.online/ar/report/missing" />
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <!-- Report Found (requires auth but still indexed) -->
+  <url>
+    <loc>https://lost-in-sudan.online/report/found</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lost-in-sudan.online/report/found" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://lost-in-sudan.online/ar/report/found" />
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+</urlset>

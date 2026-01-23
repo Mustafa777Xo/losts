@@ -1,0 +1,28 @@
+# FastAPI & Server
+fastapi[standard]>=0.124.0
+uvicorn>=0.38.0
+
+# Database
+sqlalchemy>=2.0.44
+asyncpg>=0.31.0
+pgvector>=0.4.2
+
+# Validation & Settings
+pydantic>=2.12.0
+pydantic-settings>=2.12.0
+
+# Supabase Storage
+supabase>=2.25.0
+
+# Utils
+python-dotenv>=1.2.1
+python-multipart>=0.0.20
+
+# Image processing
+pillow>=12.0.0
+numpy>=2.3.0
+
+# Face embeddings (InsightFace, CPU)
+insightface>=0.7.1
+onnxruntime>=1.18.0
+opencv-python-headless>=4.10.0.84
