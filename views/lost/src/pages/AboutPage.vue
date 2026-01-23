@@ -2,6 +2,7 @@
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
+const contactEmail = "mustafa777bdo@gmail.com";
 </script>
 
 <template>
@@ -92,7 +93,7 @@ const { t } = useI18n();
       </section>
       <section class="legal-section">
         <h2 class="section-heading">{{ t("about.contact") }}</h2>
-        <p class="section-text">{{ t("about.contactText") }}</p>
+        <p class="section-text">{{ t("about.contactText", { email: contactEmail }) }}</p>
       </section>
       <section class="legal-section creator-section">
         <p class="creator-text">

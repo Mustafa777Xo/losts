@@ -228,7 +228,7 @@
     "supabaseDesc": "Database and file storage provider. Data is encrypted and stored securely.",
     "insightfaceDesc": "Open-source face recognition library used for matching. Processing happens on our servers.",
     "contact": "Contact us",
-    "contactText": "For privacy concerns, data requests, or questions, please contact us at: mustafa777bdo@gmail.com",
+    "contactText": "For privacy concerns, data requests, or questions, please contact us at: {email}",
     "betaWarning": "Beta Service Notice",
     "betaWarningText": "This platform is currently in BETA testing phase. While we strive for accuracy and reliability, the service may contain bugs or limitations. We recommend verifying all matches through direct contact and human review."
   },
@@ -266,7 +266,7 @@
     "governingLaw": "Governing law",
     "governingLawText": "These terms are governed by the laws of Sudan. Any disputes will be resolved in Sudanese courts.",
     "contact": "Contact us",
-    "contactText": "For questions about these terms, please contact us at: mustafa777bdo@gmail.com",
+    "contactText": "For questions about these terms, please contact us at: {email}",
     "betaStatus": "Beta Service Status",
     "betaStatusText": "This platform is currently in BETA. Features may change, and the service may experience downtime or limitations. Access is restricted to authorized organizations and individuals with valid invite codes.",
     "algorithmLimitations": "Algorithm Limitations",
@@ -329,6 +329,6 @@
     "creatorText": "About the creator.",
     "linktree": "Learn more",
     "contact": "Contact us",
-    "contactText": "For questions, support, or to report issues, please contact us at: mustafa777bdo@gmail.com"
+    "contactText": "For questions, support, or to report issues, please contact us at: {email}"
   }
 }
