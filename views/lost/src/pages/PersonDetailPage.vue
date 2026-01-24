@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { getPerson } from '@/lib/api/persons.api'
 import { useUiStore } from '@/stores/ui.store'
 import { getCityDisplayName } from '@/lib/cities/cities.loader'
+import { useSeo } from '@/composables/useSeo'
 import LoadingState from '@/components/common/LoadingState.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import PersonGallery from '@/components/persons/PersonGallery.vue'
@@ -66,6 +67,13 @@ const eventHint = computed(() => {
 })
 
 const hasMatches = computed(() => (person.value?.candidate_matches?.length ?? 0) > 0)
+
+const { updateMetaTags } = useSeo({
+  title: () => `${t('detail.title')} | ${t('app.title')}`,
+  description: () => reportSubtitle.value || t('detail.reportSubtitleMissing'),
+})
+
+watch(reportSubtitle, () => updateMetaTags(), { immediate: true })
 
 const goBack = () => {
   const type = person.value?.type

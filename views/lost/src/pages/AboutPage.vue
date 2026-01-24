@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
+import { useSeo } from "@/composables/useSeo";
 
 const { t } = useI18n();
 const contactEmail = "mustafa777bdo@gmail.com";
+
+useSeo({
+  title: () => `${t("about.title")} | ${t("app.title")}`,
+  description: () => t("about.missionText"),
+});
 </script>
 
 <template>

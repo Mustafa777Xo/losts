@@ -13,6 +13,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const contactEmail = 'mustafa777bdo@gmail.com'
 const {
   inviteCode,
   isValidating,
@@ -83,7 +84,7 @@ const handleClose = () => {
 
       <v-card-text class="modal-content">
         <p class="modal-description">
-          {{ t('inviteCode.description') }}
+          {{ t('inviteCode.description', { email: contactEmail }) }}
         </p>
 
         <v-text-field

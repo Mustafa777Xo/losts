@@ -62,6 +62,9 @@ A humanitarian platform API for:
     """,
     version="1.0.0",
     lifespan=lifespan,
+    docs_url="/docs" if settings.debug else None,
+    redoc_url="/redoc" if settings.debug else None,
+    openapi_url="/openapi.json" if settings.debug else None,
 )
 
 # Request logging middleware
@@ -217,12 +220,14 @@ async def health_check():
 @app.get("/", tags=["health"])
 async def root():
     """Root endpoint with API info."""
-    return {
+    payload = {
         "name": settings.app_name,
         "version": "1.0.0",
-        "docs": "/docs",
         "health": "/health",
     }
+    if settings.debug:
+        payload["docs"] = "/docs"
+    return payload
 
 
 @app.get("/favicon.ico", include_in_schema=False)

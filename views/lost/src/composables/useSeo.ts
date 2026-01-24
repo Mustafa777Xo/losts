@@ -1,12 +1,16 @@
-import { onMounted, watch } from 'vue'
+import { onMounted, watch, unref } from 'vue'
+import type { Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+type SeoValue<T> = T | (() => T)
+type MaybeRefSeoValue<T> = SeoValue<T> | Ref<T>
+
 interface SeoOptions {
-  title?: string
-  description?: string
-  keywords?: string
-  image?: string
-  type?: string
+  title?: MaybeRefSeoValue<string>
+  description?: MaybeRefSeoValue<string>
+  keywords?: MaybeRefSeoValue<string>
+  image?: MaybeRefSeoValue<string>
+  type?: MaybeRefSeoValue<string>
   noIndex?: boolean
 }
 
@@ -16,14 +20,23 @@ export function useSeo(options: SeoOptions = {}) {
   const baseUrl = 'https://lost-in-sudan.online'
   const defaultTitle = 'Lost | مفقود - Find Missing Persons in Sudan'
   const defaultDescription = 'Humanitarian platform using face recognition technology to reunite families separated by conflict in Sudan. Browse reports freely. Help find missing persons.'
-  const defaultImage = `${baseUrl}/og-image.jpg`
+  const defaultImage = `${baseUrl}/og-image.png`
 
-  const title = options.title || defaultTitle
-  const description = options.description || defaultDescription
-  const image = options.image || defaultImage
-  const type = options.type || 'website'
+  const resolveValue = <T>(value: MaybeRefSeoValue<T> | undefined): T | undefined => {
+    if (value === undefined) return undefined
+    if (typeof value === 'function') {
+      return (value as () => T)()
+    }
+    return unref(value as Ref<T>)
+  }
 
   const updateMetaTags = () => {
+    const title = resolveValue(options.title) || defaultTitle
+    const description = resolveValue(options.description) || defaultDescription
+    const image = resolveValue(options.image) || defaultImage
+    const type = resolveValue(options.type) || 'website'
+    const keywords = resolveValue(options.keywords)
+
     // Update document title
     document.title = title
 
@@ -49,8 +62,8 @@ export function useSeo(options: SeoOptions = {}) {
 
     // Update meta tags
     setMetaTag('[name="description"]', description)
-    if (options.keywords) {
-      setMetaTag('[name="keywords"]', options.keywords)
+    if (keywords) {
+      setMetaTag('[name="keywords"]', keywords)
     }
     if (options.noIndex) {
       setMetaTag('[name="robots"]', 'noindex, nofollow')

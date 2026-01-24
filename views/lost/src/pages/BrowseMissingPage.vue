@@ -2,11 +2,17 @@
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { listPersons } from '@/lib/api/persons.api'
+import { useSeo } from '@/composables/useSeo'
 import LoadingState from '@/components/common/LoadingState.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import PersonCard from '@/components/persons/PersonCard.vue'
 
 const { t } = useI18n()
+
+useSeo({
+  title: () => `${t('browse.missing')} | ${t('app.title')}`,
+  description: () => t('browse.missingDescription'),
+})
 
 const { data: persons, isLoading, isError, error, refetch } = useQuery({
   queryKey: ['persons', 'missing'],

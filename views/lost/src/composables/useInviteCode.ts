@@ -36,9 +36,9 @@ export function useInviteCode() {
       codeStatus.value = status
 
       if (!status.valid) {
-        validationError.value = status.message
-        // Clear stored code if invalid
-        clearCode()
+        validationError.value = status.message || t('inviteCode.invalid')
+        // Clear stored code if invalid, but keep the error visible
+        clearCode(true)
         return false
       }
 
@@ -86,10 +86,12 @@ export function useInviteCode() {
     }
   }
 
-  const clearCode = () => {
+  const clearCode = (preserveError = false) => {
     inviteCode.value = ''
     codeStatus.value = null
-    validationError.value = null
+    if (!preserveError) {
+      validationError.value = null
+    }
     localStorage.removeItem(STORAGE_KEY_CODE)
     localStorage.removeItem(STORAGE_KEY_STATUS)
   }

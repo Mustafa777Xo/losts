@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import logoImage from "@/assets/white_logo.png";
+import { useSeo } from "@/composables/useSeo";
 
 const { t } = useI18n();
+
+useSeo({
+  title: () => `${t("home.heroTitle")} | ${t("app.title")}`,
+  description: () => t("home.heroDescription"),
+});
 </script>
 
 <template>

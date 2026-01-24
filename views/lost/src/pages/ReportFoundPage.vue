@@ -7,6 +7,7 @@ import { foundPersonSchema, type FoundPersonFormData } from '@/lib/validation/fo
 import { createPersonWithImages } from '@/lib/api/persons.api'
 import type { PersonCreate, ValidationErrorDetail } from '@/types/api'
 import { ApiError } from '@/lib/api/http'
+import { useSeo } from '@/composables/useSeo'
 import { useInviteCode } from '@/composables/useInviteCode'
 import CitySelect from '@/components/persons/CitySelect.vue'
 import PhotoUploader from '@/components/persons/PhotoUploader.vue'
@@ -15,6 +16,13 @@ import InviteCodeModal from '@/components/common/InviteCodeModal.vue'
 
 const router = useRouter()
 const { t } = useI18n()
+const contactEmail = 'mustafa777bdo@gmail.com'
+
+useSeo({
+  title: () => `${t('nav.reportFound')} | ${t('app.title')}`,
+  description: () => t('home.reportFoundDesc'),
+})
+
 const {
   isCodeValid,
   reportsRemaining,
@@ -479,7 +487,7 @@ onBeforeUnmount(() => {
             <p class="banner-description">
               {{ hasCode && reportsRemaining === 0
                 ? t('inviteCode.exhaustedDetail')
-                : t('inviteCode.description')
+                : t('inviteCode.description', { email: contactEmail })
               }}
             </p>
           </div>

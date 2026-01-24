@@ -4,12 +4,18 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { getPerson } from '@/lib/api/persons.api'
+import { useSeo } from '@/composables/useSeo'
 import LoadingState from '@/components/common/LoadingState.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import MatchCard from '@/components/persons/MatchCard.vue'
 
 const route = useRoute()
 const { t } = useI18n()
+
+useSeo({
+  title: () => `${t('submitted.title')} | ${t('app.title')}`,
+  description: () => t('submitted.success'),
+})
 
 const personId = computed(() => route.params.id as string)
 
