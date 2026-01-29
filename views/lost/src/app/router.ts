@@ -51,6 +51,11 @@ const routes = [
     name: 'about',
     component: () => import('@/pages/AboutPage.vue'),
   },
+  {
+    path: '/changelog',
+    name: 'changelog',
+    component: () => import('@/pages/ChangelogPage.vue'),
+  },
 ]
 
 export const router = createRouter({

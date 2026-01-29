@@ -26,6 +26,11 @@ const currentYear = new Date().getFullYear()
                 {{ t('footer.about') }}
               </router-link>
             </li>
+            <li>
+              <router-link :to="{ name: 'changelog' }" class="footer-link">
+                {{ t('footer.changelog') }}
+              </router-link>
+            </li>
           </ul>
         </nav>
         <p class="footer-disclaimer">

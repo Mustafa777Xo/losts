@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useMutation } from '@tanstack/vue-query'
@@ -40,6 +40,9 @@ const photos = ref<File[]>([])
 const fieldErrors = ref<Record<string, string[]>>({})
 const imageErrors = ref<Record<number, string[]>>({})
 const serverError = ref<string | null>(null)
+const errorBannerRef = ref<HTMLElement | null>(null)
+const photoSectionRef = ref<HTMLElement | null>(null)
+const acceptedTerms = ref(false)
 
 const currentStep = ref(1)
 const totalSteps = 3
@@ -67,6 +70,7 @@ const fieldStepMap: Record<string, number> = {
   reporter_phone: 3,
   reporter_email: 3,
   photos: 3,
+  terms: 3,
 }
 
 const optionalFields = ['name', 'description']
@@ -125,6 +129,26 @@ const scrollToTop = () => {
   formShell.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+const focusErrorBanner = async () => {
+  await nextTick()
+  const target = errorBannerRef.value
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    target.focus()
+  }
+}
+
+const focusPhotoSection = async () => {
+  await nextTick()
+  const target = photoSectionRef.value || errorBannerRef.value
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (target === errorBannerRef.value) {
+      target.focus()
+    }
+  }
+}
+
 const buildFieldErrors = (issues: any[]) => {
   const errors: Record<string, string[]> = {}
   issues.forEach((error) => {
@@ -169,6 +193,22 @@ const validatePhotos = () => {
   return photoErrors.length === 0
 }
 
+const applyTermsError = (errors: Record<string, string[]>) => {
+  if (!acceptedTerms.value) {
+    errors.terms = [t('form.termsRequired')]
+    return false
+  }
+  delete errors.terms
+  return true
+}
+
+const validateTerms = () => {
+  const nextErrors = { ...fieldErrors.value }
+  const isValid = applyTermsError(nextErrors)
+  fieldErrors.value = nextErrors
+  return isValid
+}
+
 const validateFields = (fields: string[]) => {
   const result = foundPersonSchema.safeParse(formData.value)
   const issues = result.success ? [] : result.error.issues
@@ -209,8 +249,9 @@ const validateStep = (step: number) => {
   const fields = stepFields[step] || []
   const fieldsValid = validateFields(fields)
   const photosValid = step === 3 ? validatePhotos() : true
+  const termsValid = step === 3 ? validateTerms() : true
 
-  if (!fieldsValid || !photosValid) {
+  if (!fieldsValid || !photosValid || !termsValid) {
     scrollToFirstError()
     return false
   }
@@ -260,12 +301,13 @@ const mutation = useMutation({
   onSuccess: (person) => {
     router.push({ name: 'submitted', params: { id: person.id } })
   },
-  onError: (error) => {
+  onError: async (error) => {
     if (error instanceof ApiError) {
       // Handle 503 Service Unavailable (database connection issues)
       if (error.status === 503) {
         const detail = error.data as { detail?: string }
         serverError.value = detail?.detail || 'Service temporarily unavailable. Please try again in a moment.'
+        await focusErrorBanner()
         return
       }
 
@@ -273,6 +315,7 @@ const mutation = useMutation({
       if (error.status === 500) {
         const detail = error.data as { detail?: string }
         serverError.value = detail?.detail || 'An error occurred. Please try again.'
+        await focusErrorBanner()
         return
       }
 
@@ -296,14 +339,23 @@ const mutation = useMutation({
           if (!serverError.value) {
             serverError.value = t('error.imageValidationFailed')
           }
+          await focusPhotoSection()
+          return
         }
+        await focusErrorBanner()
+        return
       } else if (typeof detail?.detail === 'string') {
         serverError.value = detail.detail
+        await focusErrorBanner()
+        return
       } else {
         serverError.value = t('error.generic')
+        await focusErrorBanner()
+        return
       }
     } else {
       serverError.value = t('error.generic')
+      await focusErrorBanner()
     }
   },
 })
@@ -329,6 +381,8 @@ const validateForm = () => {
   if (photoErrors.length) {
     nextErrors.photos = photoErrors
   }
+
+  applyTermsError(nextErrors)
 
   fieldErrors.value = nextErrors
   openOptionalIfNeeded(nextErrors)
@@ -403,7 +457,34 @@ onBeforeUnmount(() => {
         <p class="page-description">{{ t('home.reportFoundDesc') }}</p>
       </div>
 
-      <ErrorBanner v-if="serverError" :message="serverError" />
+      <div class="gov-guidance">
+        <div class="guidance-header">
+          <v-icon size="22" color="primary">mdi-information-outline</v-icon>
+          <div>
+            <p class="guidance-title">{{ t('form.guidanceTitle') }}</p>
+            <p class="guidance-subtitle">{{ t('form.guidanceSubtitle') }}</p>
+          </div>
+        </div>
+        <ol class="guidance-list">
+          <li>
+            <span class="guidance-index">1</span>
+            <span>{{ t('form.guidanceStep1') }}</span>
+          </li>
+          <li>
+            <span class="guidance-index">2</span>
+            <span>{{ t('form.guidanceStep2') }}</span>
+          </li>
+          <li>
+            <span class="guidance-index">3</span>
+            <span>{{ t('form.guidanceStep3') }}</span>
+          </li>
+        </ol>
+        <p class="guidance-time">{{ t('form.guidanceTime') }}</p>
+      </div>
+
+      <div v-if="serverError" ref="errorBannerRef" class="form-error-banner" tabindex="-1">
+        <ErrorBanner :message="serverError" />
+      </div>
 
       <form @submit.prevent="handleSubmit" class="gov-form" :aria-busy="isSubmitting">
         <div ref="formShell" class="form-shell">
@@ -670,6 +751,7 @@ onBeforeUnmount(() => {
             <section v-if="currentStep === 3" class="form-step" aria-labelledby="step-contact">
               <h2 id="step-contact" class="step-title">{{ t('form.stepContactTitle') }}</h2>
               <p class="step-description">{{ t('form.contactDescription') }}</p>
+              <p class="step-description step-privacy">{{ t('form.contactPrivacyNote') }}</p>
 
               <div class="form-group">
                 <label class="form-label" for="reporter_name">{{ t('form.reporterName') }} <span class="required-label">{{ t('form.required') }}</span></label>
@@ -729,15 +811,38 @@ onBeforeUnmount(() => {
 
               <div class="form-divider"></div>
 
-              <div class="form-group">
+              <div ref="photoSectionRef" class="form-group">
                 <p class="form-hint">{{ t('form.photosDescription') }}</p>
                 <p class="form-hint">{{ t('form.photosMatchHint') }}</p>
+                <p class="form-hint form-hint-strong">{{ t('form.photosQualityNote') }}</p>
                 <PhotoUploader
                   v-model="photos"
                   :error-messages="getFieldError('photos')"
                   :image-errors="imageErrors"
                   @update:modelValue="validatePhotos"
                 />
+              </div>
+
+              <div class="terms-group" :class="{ 'form-input-error': getFieldError('terms').length }">
+                <label class="terms-label">
+                  <input
+                    v-model="acceptedTerms"
+                    type="checkbox"
+                    class="terms-checkbox"
+                    :disabled="isSubmitting"
+                    :aria-invalid="getFieldError('terms').length > 0"
+                    @change="validateTerms"
+                  />
+                  <span class="terms-text">
+                    {{ t('form.termsConfirm') }}
+                    <router-link to="/terms" class="terms-link">{{ t('form.termsLink') }}</router-link>
+                    {{ t('form.termsAnd') }}
+                    <router-link to="/privacy" class="terms-link">{{ t('form.privacyLink') }}</router-link>.
+                  </span>
+                </label>
+                <p v-if="getFieldError('terms').length" class="form-error">
+                  {{ getFieldError('terms')[0] }}
+                </p>
               </div>
             </section>
           </div>
@@ -830,6 +935,76 @@ onBeforeUnmount(() => {
   line-height: 1.5;
   color: var(--text-muted);
   margin: 0;
+}
+
+.gov-guidance {
+  background: var(--surface-muted);
+  border: 1px solid #d9d7cf;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+
+.guidance-header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.guidance-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.guidance-subtitle {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.guidance-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.guidance-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--text);
+}
+
+.guidance-index {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #1b1b1b;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--surface-strong);
+}
+
+.guidance-time {
+  margin: 12px 0 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.form-error-banner {
+  scroll-margin-top: 24px;
+}
+
+.form-error-banner:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .gov-form {
@@ -959,6 +1134,12 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 
+.step-privacy {
+  font-weight: 600;
+  color: var(--text);
+  margin-top: -6px;
+}
+
 .form-group {
   display: grid;
   gap: 6px;
@@ -985,6 +1166,55 @@ onBeforeUnmount(() => {
   line-height: 1.4;
   color: var(--text-muted);
   margin: 0;
+}
+
+.form-hint-strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.terms-group {
+  border: 1px solid #d9d7cf;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fffdf5;
+}
+
+.terms-label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.terms-checkbox {
+  margin-top: 4px;
+}
+
+.terms-text {
+  line-height: 1.5;
+}
+
+.terms-link {
+  color: #005ea5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.terms-link:hover {
+  text-decoration-thickness: 3px;
+}
+
+.terms-link:focus {
+  outline: 2px solid #005ea5;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.terms-group.form-input-error {
+  border-color: var(--danger);
+  background: #fff6f6;
 }
 
 .form-input,
