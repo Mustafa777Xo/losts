@@ -15,12 +15,14 @@ ssl_ontext = ssl._create_unverified_context()
 settings = get_settings()
 
 # Create async engine with SSL for Supabase
+connect_args = {}
+if settings.database_ssl:
+    connect_args["ssl"] = ssl_ontext
+
 engine = create_async_engine(
     settings.database_url,
     echo=settings.debug,
-    connect_args={
-        "ssl": ssl_ontext,
-    },
+    connect_args= connect_args,
 )
 
 # Session factory

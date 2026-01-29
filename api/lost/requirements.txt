@@ -14,6 +14,10 @@ pydantic-settings>=2.12.0
 # Supabase Storage
 supabase>=2.25.0
 
+# Queue
+redis>=5.0.0
+rq>=1.16.2
+
 # Utils
 python-dotenv>=1.2.1
 python-multipart>=0.0.20

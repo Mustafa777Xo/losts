@@ -116,6 +116,19 @@ async def rate_limit_middleware(request: Request, call_next):
         allowed, retry_after = rate_limiter.check_rate_limit(
             f"browse:{client_ip}", limit=100, window_seconds=60
         )
+    elif path.startswith("/persons/create-with-images") and request.method == "POST":
+        # Report submission: limit per minute and per hour
+        allowed, retry_after = rate_limiter.check_rate_limit(
+            f"report:minute:{client_ip}",
+            limit=settings.report_rate_limit_per_minute,
+            window_seconds=60,
+        )
+        if allowed:
+            allowed, retry_after = rate_limiter.check_rate_limit(
+                f"report:hour:{client_ip}",
+                limit=settings.report_rate_limit_per_hour,
+                window_seconds=3600,
+            )
     elif path.startswith("/invite-codes/validate"):
         # Code validation: 60 requests per hour (1 per minute for auto-refresh)
         allowed, retry_after = rate_limiter.check_rate_limit(

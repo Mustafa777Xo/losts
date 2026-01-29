@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, onBeforeUnmount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useMutation } from '@tanstack/vue-query'
@@ -8,58 +8,17 @@ import { createPersonWithImages } from '@/lib/api/persons.api'
 import type { PersonCreate, ValidationErrorDetail } from '@/types/api'
 import { ApiError } from '@/lib/api/http'
 import { useSeo } from '@/composables/useSeo'
-import { useInviteCode } from '@/composables/useInviteCode'
 import CitySelect from '@/components/persons/CitySelect.vue'
 import PhotoUploader from '@/components/persons/PhotoUploader.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import InviteCodeModal from '@/components/common/InviteCodeModal.vue'
 
 const router = useRouter()
 const { t } = useI18n()
-const contactEmail = 'mustafa777bdo@gmail.com'
-
 useSeo({
   title: () => `${t('nav.reportFound')} | ${t('app.title')}`,
   description: () => t('home.reportFoundDesc'),
 })
 
-const {
-  isCodeValid,
-  reportsRemaining,
-  hasCode,
-  getCodeForRequest,
-  loadStoredCode,
-  decrementQuota,
-  refreshCodeStatus,
-} = useInviteCode()
-
-const showCodeModal = ref(false)
-
-// Auto-refresh quota status when page becomes visible
-let refreshInterval: number | null = null
-
-const handleVisibilityChange = () => {
-  if (!document.hidden) {
-    // Page became visible, refresh status
-    refreshCodeStatus()
-  }
-}
-
-const startAutoRefresh = () => {
-  // Refresh every 30 seconds when page is active
-  refreshInterval = window.setInterval(() => {
-    if (!document.hidden) {
-      refreshCodeStatus()
-    }
-  }, 30000)
-}
-
-const stopAutoRefresh = () => {
-  if (refreshInterval) {
-    clearInterval(refreshInterval)
-    refreshInterval = null
-  }
-}
 
 const formData = ref<FoundPersonFormData>({
   name: null,
@@ -278,11 +237,6 @@ const handleOptionalToggle = (event: Event) => {
 
 const mutation = useMutation({
   mutationFn: async () => {
-    const inviteCode = getCodeForRequest()
-    if (!inviteCode) {
-      throw new Error('No valid invite code')
-    }
-
     const payload: PersonCreate = {
       type: 'found',
       name: formData.value.name || undefined,
@@ -301,11 +255,9 @@ const mutation = useMutation({
       },
     }
 
-    return await createPersonWithImages(payload, photos.value, inviteCode)
+    return await createPersonWithImages(payload, photos.value)
   },
   onSuccess: (person) => {
-    // Decrement quota after successful submission
-    decrementQuota()
     router.push({ name: 'submitted', params: { id: person.id } })
   },
   onError: (error) => {
@@ -321,13 +273,6 @@ const mutation = useMutation({
       if (error.status === 500) {
         const detail = error.data as { detail?: string }
         serverError.value = detail?.detail || 'An error occurred. Please try again.'
-        return
-      }
-
-      // Handle 403 Forbidden (invalid/exhausted invite code)
-      if (error.status === 403) {
-        const detail = error.data as { detail?: string }
-        serverError.value = detail?.detail || t('inviteCode.invalid')
         return
       }
 
@@ -402,10 +347,6 @@ const validateForm = () => {
 
 const getFieldError = (field: string) => fieldErrors.value[field] || []
 
-const handleCodeValidated = () => {
-  loadStoredCode()
-}
-
 const startLoadingGuide = () => {
   loadingStepIndex.value = 0
   const delays = [1200, 2500, 2200]
@@ -441,20 +382,8 @@ watch(photos, () => {
   }
 })
 
-onMounted(() => {
-  loadStoredCode()
-  // Refresh code status from server on mount
-  refreshCodeStatus()
-
-  // Start auto-refresh and listen for visibility changes
-  startAutoRefresh()
-  document.addEventListener('visibilitychange', handleVisibilityChange)
-})
-
 onBeforeUnmount(() => {
   stopLoadingGuide()
-  stopAutoRefresh()
-  document.removeEventListener('visibilitychange', handleVisibilityChange)
 })
 </script>
 
@@ -474,52 +403,9 @@ onBeforeUnmount(() => {
         <p class="page-description">{{ t('home.reportFoundDesc') }}</p>
       </div>
 
-      <!-- Invite Code Requirement (no code or exhausted) -->
-      <div v-if="!isCodeValid" class="invite-code-banner" :class="{ 'banner-exhausted': hasCode && reportsRemaining === 0 }">
-        <div class="banner-content">
-          <v-icon size="24" :color="hasCode && reportsRemaining === 0 ? 'error' : 'primary'">
-            {{ hasCode && reportsRemaining === 0 ? 'mdi-alert-circle' : 'mdi-lock' }}
-          </v-icon>
-          <div class="banner-text">
-            <p class="banner-title">
-              {{ hasCode && reportsRemaining === 0 ? t('inviteCode.exhausted') : t('inviteCode.required') }}
-            </p>
-            <p class="banner-description">
-              {{ hasCode && reportsRemaining === 0
-                ? t('inviteCode.exhaustedDetail')
-                : t('inviteCode.description', { email: contactEmail })
-              }}
-            </p>
-          </div>
-        </div>
-        <v-btn
-          color="primary"
-          variant="flat"
-          @click="showCodeModal = true"
-        >
-          {{ hasCode && reportsRemaining === 0 ? t('inviteCode.enterNewCode') : t('inviteCode.enterCode') }}
-        </v-btn>
-      </div>
-
-      <!-- Code Status (when valid and has quota) -->
-      <div v-else class="code-status-banner">
-        <div class="status-info">
-          <v-icon size="20" color="success">mdi-check-circle</v-icon>
-          <span>{{ t('inviteCode.reportsRemaining', { count: reportsRemaining }) }}</span>
-        </div>
-        <v-btn
-          size="small"
-          variant="text"
-          @click="refreshCodeStatus(true)"
-          icon="mdi-refresh"
-          :title="'Refresh quota'"
-        />
-      </div>
-
       <ErrorBanner v-if="serverError" :message="serverError" />
 
-      <!-- Only show form if code is valid -->
-      <form v-if="isCodeValid" @submit.prevent="handleSubmit" class="gov-form" :aria-busy="isSubmitting">
+      <form @submit.prevent="handleSubmit" class="gov-form" :aria-busy="isSubmitting">
         <div ref="formShell" class="form-shell">
           <div class="stepper">
             <div class="stepper-header">
@@ -879,19 +765,13 @@ onBeforeUnmount(() => {
               v-else
               type="submit"
               class="gov-button gov-button-submit"
-              :disabled="isSubmitting || !isCodeValid"
+              :disabled="isSubmitting"
             >
               {{ isSubmitting ? t('form.submitting') : t('form.submit') }}
             </button>
           </div>
         </div>
       </form>
-
-      <!-- Invite Code Modal -->
-      <InviteCodeModal
-        v-model="showCodeModal"
-        @code-validated="handleCodeValidated"
-      />
     </v-container>
   </div>
 </template>
@@ -1360,74 +1240,6 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-.invite-code-banner {
-  background: #fdf7ea;
-  border: 1px solid #efc97a;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.banner-content {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  flex: 1;
-}
-
-.banner-text {
-  flex: 1;
-}
-
-.banner-title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0 0 4px 0;
-}
-
-.banner-description {
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-.code-status-banner {
-  background: #e8f5e9;
-  border: 1px solid #4caf50;
-  padding: 12px 16px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.875rem;
-  color: #2e7d32;
-  margin-bottom: 24px;
-}
-
-.code-status-banner .status-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.banner-exhausted {
-  background: #ffebee;
-  border-color: #d32f2f;
-}
-
-.banner-exhausted .banner-title {
-  color: #c62828;
-}
-
-.banner-exhausted .banner-description {
-  color: #b71c1c;
-}
 
 @media (max-width: 720px) {
   .form-shell {
@@ -1436,11 +1248,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 640px) {
-  .invite-code-banner {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
   .form-shell {
     padding: 20px;
   }

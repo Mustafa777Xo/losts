@@ -10,12 +10,12 @@ import { apiPost, apiFetch, apiPostFormData } from './http'
 /**
  * NEW: Atomically create a person with images in a single request.
  * This ensures no stray person records if image validation fails.
- * Requires a valid invite code for authorization.
+ * Optionally accepts an invite code for authorization.
  */
 export async function createPersonWithImages(
   data: PersonCreate,
   images: File[],
-  inviteCode: string
+  inviteCode?: string
 ): Promise<PersonDetail> {
   const formData = new FormData()
   
@@ -28,11 +28,8 @@ export async function createPersonWithImages(
   })
   
   // Include invite code in headers
-  return apiPostFormData<PersonDetail>(
-    '/persons/create-with-images',
-    formData,
-    { 'X-Invite-Code': inviteCode }
-  )
+  const headers = inviteCode ? { 'X-Invite-Code': inviteCode } : undefined
+  return apiPostFormData<PersonDetail>('/persons/create-with-images', formData, headers)
 }
 
 /**

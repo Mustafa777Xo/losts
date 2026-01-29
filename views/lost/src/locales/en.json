@@ -272,25 +272,6 @@
     "algorithmLimitations": "Algorithm Limitations",
     "algorithmLimitationsText": "Our face recognition algorithm provides SUGGESTIONS only. When a potential match is found, we display it in your report details - we do NOT automatically contact you via email or phone. You are responsible for regularly checking your reports and initiating contact with potential matches. The algorithm is not perfect and may produce false positives or miss true matches."
   },
-  "inviteCode": {
-    "title": "Enter Invite Code",
-    "description": "To submit a report, you need a valid invite code. If you don't have one, contact us at {email} to request access.",
-    "label": "Invite Code",
-    "placeholder": "XXXX-XXXXX",
-    "validate": "Validate Code",
-    "valid": "Valid code! {remaining} reports remaining",
-    "invalid": "Invalid or expired invite code",
-    "required": "An invite code is required to submit reports",
-    "exhausted": "This invite code has reached its report limit",
-    "exhaustedDetail": "This invite code has reached its maximum report limit. Please contact us for a new code.",
-    "noReportsRemaining": "This invite code has no remaining reports",
-    "enterCode": "Enter Invite Code",
-    "enterNewCode": "Enter New Code",
-    "reportsRemaining": "{count} reports remaining",
-    "validationFailed": "Failed to validate invite code. Please try again.",
-    "serviceUnavailable": "Service temporarily unavailable. Please try again in a moment.",
-    "rateLimitExceeded": "Too many requests. Please wait a moment before refreshing again."
-  },
   "about": {
     "title": "About Lost | مفقود",
     "mission": "Our mission",

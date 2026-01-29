@@ -85,9 +85,29 @@ You should provide a `.env` file with at least:
 DATABASE_URL=postgresql://user:password@host:port/dbname
 STORAGE_URL=<optional, if using external storage>
 STORAGE_KEY=...
+REDIS_URL=redis://localhost:6379/0
+RQ_QUEUE_NAME=matches
+RQ_JOB_TIMEOUT=300
+REPORT_RATE_LIMIT_PER_MINUTE=2
+REPORT_RATE_LIMIT_PER_HOUR=10
+REPORT_CONCURRENCY_LIMIT=2
 ```
 
 You may add more depending on storage setup or secret management.
+
+---
+
+## Queue Worker (Matches)
+
+Matching runs in a background queue to keep report submissions fast.
+
+```bash
+# Start Redis (if not already running)
+redis-server
+
+# Start the worker
+python -m src.worker
+```
 
 ---
 
@@ -106,7 +126,7 @@ See `/sql/schema.sql` for full schema creation script (with pgvector).
 
 - No user authentication / roles / permissions — all endpoints are open (for MVP).  
 - No “match confirmation” workflow — matches are suggestions only; human verification expected offline.  
-- No rate-limiting / abuse prevention; minimal input validation — should be added when scaling.  
+- Basic in-memory rate limiting only; consider a distributed limiter for scale.  
 - No UI layer — this is backend only.
 
 ---
