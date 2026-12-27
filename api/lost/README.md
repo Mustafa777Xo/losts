@@ -9,8 +9,8 @@ It supports reporting missing or found individuals (with photos + metadata), sto
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/lost-mafqood-backend.git
-cd lost-mafqood-backend
+git clone https://github.com/Mustafa777Xo/losts.git
+cd losts/api/lost
 
 # Create virtualenv (Linux / macOS example)
 python -m venv .venv
